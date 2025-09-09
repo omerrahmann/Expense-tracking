@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Expense Tracker with SMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --background: #f5f7fb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        /* App Layout */
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 15px;
+        }
+        
+        /* Dashboard Section */
+        .dashboard-section {
+            display: none;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+        }
+        
+        /* Summary Card */
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .summary-period {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Wallet Summary */
+        .wallet-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .wallet-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .wallet-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .wallet-amount {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        
+        .income {
+            color: var(--success);
+        }
+        
+        .expenses {
+            color: var(--danger);
+        }
+        
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        /* Category Progress */
+        .category-progress {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-item {
+            margin-bottom: 15px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        /* Form */
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--light);
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background-color: var(--secondary);
+        }
+        
+        /* Expense List */
+        .expense-list {
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .expense-info {
+            flex: 1;
+        }
+        
+        .expense-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .expense-details {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .expense-category {
+            background: var(--light-gray);
+            padding: 3px 10px;
+            border-radius: 15px;
+            margin-right: 10px;
+        }
+        
+        .expense-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .expense-date {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.2rem;
+            padding: 8px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        /* Wallet Section */
+        .wallet-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .wallet-balance {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .transaction-list {
+            margin-top: 20px;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .transaction-details {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .transaction-amount.income {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .transaction-amount.expense {
+            color: var(--danger);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        /* SMS Section */
+        .sms-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sms-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .sms-toggle {
+            display: flex;
+            align-items: center;
+        }
+        
+        .toggle-text {
+            margin-right: 10px;
+            font-weight: 600;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .sms-content {
+            margin-top: 20px;
+        }
+        
+        .sms-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .sms-item:hover {
+            background-color: var(--light);
+        }
+        
+        .sms-item:last-child {
+            border-bottom: none;
+        }
+        
+        .sms-sender {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .sms-text {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .sms-amount {
+            color: var(--primary);
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        
+        .sms-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            gap: 10px;
+        }
+        
+        .sms-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .sms-add {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .sms-ignore {
+            background-color: var(--light-gray);
+            color: var(--gray);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--light-gray);
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            display: none;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 360px) {
+            .app-title {
+                font-size: 1.3rem;
+            }
+            
+            .total-amount {
+                font-size: 2rem;
+            }
+            
+            input, select, textarea {
+                padding: 12px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .expense-item, .transaction-item, .sms-item {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">Expense Tracker</h1>
+                <button id="theme-toggle" style="background: none; border: none; color: white; font-size: 1.2rem;">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <!-- SMS Section -->
+            <section class="sms-section">
+                <div class="sms-header">
+                    <h2 class="form-title">SMS Expense Detection</h2>
+                    <div class="sms-toggle">
+                        <span class="toggle-text">Enabled</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="sms-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="sms-content">
+                    <p>Automatically detect expenses from your SMS messages. The app will scan for transaction messages from banks and payment services.</p>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <button class="btn btn-primary" id="scan-sms-btn">
+                            <i class="fas fa-sync"></i> Scan SMS Messages Now
+                        </button>
+                    </div>
+                    
+                    <div id="sms-results" style="margin-top: 20px;">
+                        <h3 class="section-title">Detected Transactions</h3>
+                        
+                        <div id="sms-list">
+                            <!-- SMS items will be added here dynamically -->
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="fas fa-comment"></i>
+                                </div>
+                                <h3>No transactions detected</h3>
+                                <p>Scan your SMS messages to find expenses</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="dashboard-section active">
+                <div class="summary-card">
+                    <div class="summary-period">Total Balance</div>
+                    <div class="total-amount">$0.00</div>
+                    <div class="wallet-summary">
+                        <div class="wallet-item">
+                            <div class="wallet-label">Income</div>
+                            <div class="wallet-amount income">$0.00</div>
+                        </div>
+                        <div class="wallet-item">
+                            <div class="wallet-label">Expenses</div>
+                            <div class="wallet-amount expenses">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--primary);">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-value">$0.00</div>
+                        <div class="stat-label">Monthly Budget</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--danger);">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-value">$0.00</div>
+                        <div class="stat-label">Spent This Month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--success);">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="stat-value">$0.00</div>
+                        <div class="stat-label">Monthly Savings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--warning);">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Daily Average</div>
+                    </div>
+                </div>
+                
+                <div class="category-progress">
+                    <h3 class="form-title">Spending by Category</h3>
+                    <div id="progress-container">
+                        <!-- Category progress bars will be added here -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <p>No spending data yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Expenses Section -->
+            <section id="expenses-section" class="dashboard-section">
+                <div class="form-card">
+                    <h2 class="form-title">Add New Expense</h2>
+                    <form id="expense-form">
+                        <div class="form-group">
+                            <label for="amount">Amount</label>
+                            <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="">Select a category</option>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transportation</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="bills">Bills & Utilities</option>
+                                <option value="health">Health</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" placeholder="What was this expense for?">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Add Expense</button>
+                    </form>
+                </div>
+                
+                <div class="expense-list">
+                    <h2 class="section-title">Recent Expenses <span id="expense-count">(0)</span></h2>
+                    
+                    <div id="expenses-container">
+                        <!-- Expenses will be added here dynamically -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <h3>No expenses yet</h3>
+                            <p>Add your first expense to get started</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Wallet Section -->
+            <section id="wallet-section" class="dashboard-section">
+                <div class="tabs">
+                    <div class="tab active" data-tab="transactions">Transactions</div>
+                    <div class="tab" data-tab="transfer">Transfer</div>
+                    <div class="tab" data-tab="budget">Budget</div>
+                </div>
+                
+                <div class="wallet-card">
+                    <div class="wallet-header">
+                        <div>
+                            <div class="wallet-label">Total Balance</div>
+                            <div class="wallet-balance">$0.00</div>
+                        </div>
+                        <button class="btn btn-primary" style="width: auto; padding: 10px 15px;">
+                            <i class="fas fa-plus"></i> Add Money
+                        </button>
+                    </div>
+                    
+                    <div class="wallet-summary">
+                        <div class="wallet-item">
+                            <div class="wallet-label">Cash</div>
+                            <div class="wallet-amount">$0.00</div>
+                        </div>
+                        <div class="wallet-item">
+                            <div class="wallet-label">Bank</div>
+                            <div class="wallet-amount">$0.00</div>
+                        </div>
+                        <div class="wallet-item">
+                            <div class="wallet-label">Savings</div>
+                            <div class="wallet-amount">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="transaction-list">
+                    <h2 class="section-title">Recent Transactions</h2>
+                    
+                    <div id="transactions-container">
+                        <!-- Transactions will be added here dynamically -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <h3>No transactions yet</h3>
+                            <p>Your transactions will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <div class="nav-icon"><i class="fas fa-home"></i></div>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="expenses">
+                <div class="nav-icon"><i class="fas fa-money-bill-wave"></i></div>
+                <span>Expenses</span>
+            </a>
+            <a href="#" class="nav-item" data-section="wallet">
+                <div class="nav-icon"><i class="fas fa-wallet"></i></div>
+                <span>Wallet</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            const today = new Date();
+            const formattedDate = today.toISOString().substr(0, 10);
+            document.getElementById('date').value = formattedDate;
+            
+            // Initialize expenses array
+            let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            
+            // Initialize SMS detection patterns
+            const smsPatterns = [
+                {
+                    name: "Bank Transaction",
+                    pattern: /(?:Rs\.|INR|₹)\s*(\d+[.,]?\d*).*?(?:debited|spent|paid)/i,
+                    type: "expense"
+                },
+                {
+                    name: "UPI Payment",
+                    pattern: /(?:Rs\.|INR|₹)\s*(\d+[.,]?\d*).*?(?:paid to|sent to)/i,
+                    type: "expense"
+                },
+                {
+                    name: "Credit Card",
+                    pattern: /(?:Rs\.|INR|₹)\s*(\d+[.,]?\d*).*?(?:spent on card|charged to card)/i,
+                    type: "expense"
+                },
+                {
+                    name: "Bank Credit",
+                    pattern: /(?:Rs\.|INR|₹)\s*(\d+[.,]?\d*).*?(?:credited|received)/i,
+                    type: "income"
+                },
+                {
+                    name: "Payment Received",
+                    pattern: /(?:Rs\.|INR|₹)\s*(\d+[.,]?\d*).*?(?:received from|received via)/i,
+                    type: "income"
+                }
+            ];
+            
+            // Sample SMS messages for demonstration
+            const sampleSmsMessages = [
+                {
+                    sender: "HDFC Bank",
+                    text: "Alert: Rs. 450.00 debited from A/c XX1234 for payment to Uber India on 15/06/2023. Avl Bal: INR 23,456.78",
+                    date: "2023-06-15T10:30:00"
+                },
+                {
+                    sender: "PhonePe",
+                    text: "You paid ₹782.50 to Swiggy. UPI Ref No 87654321. Balance: ₹12,345.67",
+                    date: "2023-06-14T19:45:00"
+                },
+                {
+                    sender: "SBI Card",
+                    text: "Your SBI Card XX3456 was used for ₹1,299.00 at Amazon on 14/06/2023. Avl limit: ₹78,123.45",
+                    date: "2023-06-14T14:20:00"
+                },
+                {
+                    sender: "ICICI Bank",
+                    text: "INR 5,000.00 credited to your A/c XX5678 on 14/06/2023 by NEFT from John Doe. Avl Bal: INR 34,567.89",
+                    date: "2023-06-14T09:15:00"
+                },
+                {
+                    sender: "Amazon Pay",
+                    text: "Your Amazon Pay balance recharge of ₹1000 is successful. Current balance: ₹1,234.56",
+                    date: "2023-06-13T16:40:00"
+                }
+            ];
+            
+            // DOM Elements
+            const expenseForm = document.getElementById('expense-form');
+            const expensesContainer = document.getElementById('expenses-container');
+            const expenseCount = document.getElementById('expense-count');
+            const totalAmount = document.querySelector('.total-amount');
+            const scanSmsBtn = document.getElementById('scan-sms-btn');
+            const smsList = document.getElementById('sms-list');
+            const smsToggle = document.getElementById('sms-toggle');
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.dashboard-section');
+            
+            // Update UI with existing expenses
+            updateExpenseList();
+            updateTotal();
+            
+            // Add expense form submission
+            expenseForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const amount = parseFloat(document.getElementById('amount').value);
+                const category = document.getElementById('category').value;
+                const description = document.getElementById('description').value;
+                const date = document.getElementById('date').value;
+                
+                if (!amount || !category || !date) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+                
+                const expense = {
+                    id: Date.now(),
+                    amount,
+                    category,
+                    description,
+                    date
+                };
+                
+                expenses.push(expense);
+                saveExpenses();
+                updateExpenseList();
+                updateTotal();
+                
+                // Reset form
+                expenseForm.reset();
+                document.getElementById('date').value = formattedDate;
+                
+                // Show feedback
+                showNotification('Expense added successfully!');
+            });
+            
+            // Scan SMS button click
+            scanSmsBtn.addEventListener('click', function() {
+                scanSmsMessages();
+            });
+            
+            // SMS toggle change
+            smsToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    showNotification('SMS detection enabled');
+                } else {
+                    showNotification('SMS detection disabled');
+                }
+            });
+            
+            // Navigation
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const sectionId = this.getAttribute('data-section') + '-section';
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+            
+            // Scan SMS messages for expenses
+            function scanSmsMessages() {
+                // In a real app, this would access the device's SMS content
+                // For this demo, we'll use sample messages
+                
+                const detectedTransactions = [];
+                
+                sampleSmsMessages.forEach(sms => {
+                    let amount = null;
+                    let type = null;
+                    let category = null;
+                    
+                    // Check against all patterns
+                    for (const pattern of smsPatterns) {
+                        const match = sms.text.match(pattern.pattern);
+                        if (match) {
+                            amount = parseFloat(match[1].replace(/,/g, ''));
+                            type = pattern.type;
+                            
+                            // Determine category based on SMS content
+                            if (sms.text.includes('Uber') || sms.text.includes('Ola')) {
+                                category = 'transport';
+                            } else if (sms.text.includes('Swiggy') || sms.text.includes('Zomato')) {
+                                category = 'food';
+                            } else if (sms.text.includes('Amazon') || sms.text.includes('Flipkart')) {
+                                category = 'shopping';
+                            } else {
+                                category = 'other';
+                            }
+                            
+                            break;
+                        }
+                    }
+                    
+                    if (amount) {
+                        detectedTransactions.push({
+                            sender: sms.sender,
+                            text: sms.text,
+                            amount,
+                            type,
+                            category,
+                            date: new Date(sms.date).toLocaleDateString()
+                        });
+                    }
+                });
+                
+                displaySmsResults(detectedTransactions);
+            }
+            
+            // Display SMS scan results
+            function displaySmsResults(transactions) {
+                if (transactions.length === 0) {
+                    smsList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-comment-slash"></i>
+                            </div>
+                            <h3>No transactions found</h3>
+                            <p>No expense transactions found in your SMS messages</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                transactions.forEach(transaction => {
+                    html += `
+                        <div class="sms-item" data-amount="${transaction.amount}" data-type="${transaction.type}" data-category="${transaction.category}">
+                            <div class="sms-sender">${transaction.sender}</div>
+                            <div class="sms-text">${transaction.text}</div>
+                            <div class="sms-amount">${transaction.type === 'expense' ? '-' : '+'}$${transaction.amount.toFixed(2)}</div>
+                            <div class="sms-actions">
+                                <button class="sms-btn sms-ignore">Ignore</button>
+                                <button class="sms-btn sms-add">Add as ${transaction.type === 'expense' ? 'Expense' : 'Income'}</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                smsList.innerHTML = html;
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.sms-add').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const smsItem = this.closest('.sms-item');
+                        const amount = parseFloat(smsItem.getAttribute('data-amount'));
+                        const type = smsItem.getAttribute('data-type');
+                        const category = smsItem.getAttribute('data-category');
+                        
+                        if (type === 'expense') {
+                            // Pre-fill the expense form
+                            document.getElementById('amount').value = amount;
+                            document.getElementById('category').value = category;
+                            document.getElementById('description').value = `From SMS: ${smsItem.querySelector('.sms-sender').textContent}`;
+                            
+                            // Switch to expenses tab
+                            navItems.forEach(nav => nav.classList.remove('active'));
+                            document.querySelector('[data-section="expenses"]').classList.add('active');
+                            sections.forEach(section => section.classList.remove('active'));
+                            document.getElementById('expenses-section').classList.add('active');
+                            
+                            showNotification('Expense form filled from SMS');
+                        } else {
+                            // Handle income (for future implementation)
+                            showNotification('Income detected from SMS');
+                        }
+                        
+                        // Remove the SMS item from the list
+                        smsItem.remove();
+                        
+                        // If no items left, show empty state
+                        if (document.querySelectorAll('.sms-item').length === 0) {
+                            smsList.innerHTML = `
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <h3>All transactions processed</h3>
+                                    <p>Scan again to check for new messages</p>
+                                </div>
+                            `;
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.sms-ignore').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const smsItem = this.closest('.sms-item');
+                        smsItem.remove();
+                        
+                        // If no items left, show empty state
+                        if (document.querySelectorAll('.sms-item').length === 0) {
+                            smsList.innerHTML = `
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <h3>All transactions processed</h3>
+                                    <p>Scan again to check for new messages</p>
+                                </div>
+                            `;
+                        }
+                    });
+                });
+            }
+            
+            // Update expense list in UI
+            function updateExpenseList() {
+                if (expenses.length === 0) {
+                    expensesContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <h3>No expenses yet</h3>
+                            <p>Add your first expense to get started</p>
+                        </div>
+                    `;
+                    expenseCount.textContent = '(0)';
+                    return;
+                }
+                
+                // Sort expenses by date (newest first)
+                expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                let html = '';
+                expenses.forEach(expense => {
+                    const date = new Date(expense.date);
+                    const formattedDate = date.toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                    
+                    const categoryIcons = {
+                        'food': 'fa-utensils',
+                        'transport': 'fa-car',
+                        'shopping': 'fa-shopping-bag',
+                        'entertainment': 'fa-film',
+                        'bills': 'fa-file-invoice',
+                        'health': 'fa-heartbeat',
+                        'other': 'fa-receipt'
+                    };
+                    
+                    html += `
+                        <div class="expense-item" data-id="${expense.id}">
+                            <div class="expense-info">
+                                <div class="expense-name">${expense.description || 'No description'}</div>
+                                <div class="expense-details">
+                                    <span class="expense-category"><i class="fas ${categoryIcons[expense.category]}"></i> ${expense.category}</span>
+                                    <span class="expense-date">${formattedDate}</span>
+                                </div>
+                            </div>
+                            <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                            <button class="delete-btn" data-id="${expense.id}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                expensesContainer.innerHTML = html;
+                expenseCount.textContent = `(${expenses.length})`;
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        deleteExpense(id);
+                    });
+                });
+            }
+            
+            // Delete an expense
+            function deleteExpense(id) {
+                if (confirm('Are you sure you want to delete this expense?')) {
+                    expenses = expenses.filter(expense => expense.id !== id);
+                    saveExpenses();
+                    updateExpenseList();
+                    updateTotal();
+                    showNotification('Expense deleted');
+                }
+            }
+            
+            // Update total amount
+            function updateTotal() {
+                const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+                totalAmount.textContent = `$${total.toFixed(2)}`;
+            }
+            
+            // Save expenses to localStorage
+            function saveExpenses() {
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+            }
+            
+            // Show notification
+            function showNotification(message) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.position = 'fixed';
+                notification.style.bottom = '80px';
+                notification.style.left = '50%';
+                notification.style.transform = 'translateX(-50%)';
+                notification.style.backgroundColor = 'var(--dark)';
+                notification.style.color = 'white';
+                notification.style.padding = '12px 20px';
+                notification.style.borderRadius = '25px';
+                notification.style.zIndex = '1000';
+                notification.style.boxShadow = '0 3px 10px rgba(0, 0, 0, 0.2)';
+                notification.style.animation = 'fadeIn 0.3s ease-out';
+                
+                document.body.appendChild(notification);
+                
+                // Remove notification after 3 seconds
+                setTimeout(() => {
+                    notification.style.animation = 'fadeOut 0.3s ease-out';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // Theme toggle functionality
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = themeToggle.querySelector('i');
+            
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-theme');
+                
+                if (document.body.classList.contains('dark-theme')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            // Check for saved theme preference
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            // Add CSS for dark theme
+            const style = document.createElement('style');
+            style.textContent = `
+                .dark-theme {
+                    --background: #121212;
+                    --light: #1e1e1e;
+                    --dark: #f5f5f5;
+                    --light-gray: #2a2a2a;
+                    --gray: #aaaaaa;
+                }
+                
+                .dark-theme .app-header {
+                    background: linear-gradient(135deg, #2d4ac9, #2a0a8a);
+                }
+                
+                .dark-theme .card, 
+                .dark-theme .form-card,
+                .dark-theme .summary-card,
+                .dark-theme .expense-item,
+                .dark-theme .stat-card,
+                .dark-theme .category-progress,
+                .dark-theme .wallet-card,
+                .dark-theme .transaction-item,
+                .dark-theme .sms-section {
+                    background: #1e1e1e;
+                    color: #f5f5f5;
+                }
+                
+                .dark-theme input,
+                .dark-theme select,
+                .dark-theme textarea {
+                    background: #2a2a2a;
+                    color: #f5f5f5;
+                    border-color: #333;
+                }
+                
+                .dark-theme .bottom-nav {
+                    background: #1e1e1e;
+                    border-top: 1px solid #333;
+                }
+                
+                .dark-theme .nav-item {
+                    color: #aaaaaa;
+                }
+                
+                .dark-theme .nav-item.active {
+                    color: #5c7cfa;
+                }
+                
+                .dark-theme .tabs {
+                    background: #1e1e1e;
+                }
+                
+                .dark-theme .progress-bar {
+                    background: #2a2a2a;
+                }
+                
+                .dark-theme .sms-item {
+                    border-bottom-color: #333;
+                }
+                
+                .dark-theme .sms-item:hover {
+                    background-color: #2a2a2a;
+                }
+                
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: translate(-50%, 0); }
+                    to { opacity: 0; transform: translate(-50%, 20px); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Initial SMS scan for demo purposes
+            setTimeout(() => {
+                if (smsToggle.checked) {
+                    scanSmsMessages();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
